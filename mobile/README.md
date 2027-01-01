@@ -1,16 +1,27 @@
 # COMPUTE Mobile (Android APK)
 
-Capacitor 7 Android app wrapping the existing COMPUTE web editor protocol (`web/bluetooth-editor.js`, `web/editor.js`, `web/copilot.js`, etc.) with a native Android BLE GATT bridge and a mobile-first UI focused on **Scenes / Stage Mode**, **Tone editing**, **Presets**, **Library & Memory**, and all **Advanced Settings**.
+Open-source Android companion app for the **M-VAVE Black Box** running **[COMPUTE firmware](https://github.com/alexknip-volgastimme/compute-blackbox)** (0.8.0+).
 
-> Note: Firmware updates and NOR flash backups stay USB-only because the Black Box firmware restricts those operations to USB. Everything else (Scenes A–D, presets, signal chain, dynamic LLFX controls, Split/Merge, MIDI settings, global settings, tuner, and wireless LLFX/NAM/IR library on supported firmware) works over Bluetooth LE.
+Built with **Capacitor 7**, reusing the official COMPUTE web editor protocol (`web/bluetooth-editor.js`, `web/editor.js`, `web/copilot.js`, etc.) over a native Android BLE GATT bridge — wrapped in a mobile-first UI focused on **Scenes / Stage Mode**, **Tone editing**, **Presets**, **Library & Memory**, and **Advanced Settings**.
 
-## Free APK build on GitHub Actions
+> **Important:** Do **NOT** pair or connect the Black Box in your phone's **Bluetooth Settings**! Always connect **directly inside the COMPUTE Mobile app**.
 
-1. Push this repo (including `mobile/` and `.github/workflows/build-android-apk.yml`) to GitHub.
-2. Open the **Actions** tab → **Build Android APK** → **Run workflow**.
-3. When finished, download **COMPUTE-Mobile-debug-apk** from the run's Artifacts and install `COMPUTE-Mobile-debug.apk` on your Android phone.
+## How to connect
 
-GitHub Actions is free for public repositories (and includes 2,000 free minutes/month on private repos).
+1. Make sure your Black Box is running **COMPUTE firmware (0.8.0+)** *(stock M-VAVE firmware uses Bluetooth audio / a different protocol and is not compatible)*.
+2. On the pedal: hold **HOME** → turn **PARA** to **Bluetooth** → press **PARA** → set:
+   - **Bluetooth:** `ON`
+   - **Mode:** `Device`
+3. Open **COMPUTE Mobile** on your Android phone and allow **Nearby devices / Bluetooth** permission.
+4. Confirm the top bar says **Waiting for Bluetooth**, tap **Connect**, select **COMPUTE**, and **Confirm / Allow** on the pedal screen.
+
+**Troubleshooting:** If you previously paired the pedal in Android Bluetooth Settings, **Forget** it on your phone AND on the pedal (`Bluetooth → Settings > → Forget pairing`), then reconnect inside the app.
+
+## Download
+
+Get the latest **`COMPUTE-Mobile-v0.1.0.apk`** from the repository's **Releases** page.
+
+*(Note: This APK is signed with a standard debug keystore so it can be sideloaded directly without requiring a private signing key. Android may prompt you to allow installing from unknown sources.)*
 
 ## Local scripts
 
@@ -22,10 +33,13 @@ npm run verify     # checks bundle size, no .bin files, and 100% DOM ID coverage
 npm run test:ble   # tests the BLE bridge directly against web/bluetooth-editor.js
 ```
 
-If you install JDK 21 and the Android SDK locally later, you can also build & install via USB:
+## Versioning & future releases
 
-```sh
-cd mobile/android
-./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
+To publish a new version:
+1. Bump `"version"` in `mobile/package.json` (and `mobile/package-lock.json` via `npm version <x.y.z> --no-git-tag-version`).
+2. Bump `versionCode` and `versionName` in `mobile/android/app/build.gradle`.
+3. Commit, push to `main`, then push a matching tag (`git tag v0.2.0 && git push origin v0.2.0`). GitHub Actions automatically builds `COMPUTE-Mobile-v0.2.0.apk` and attaches it to the GitHub Release.
+
+## License & credits
+
+Licensed under **GPL-3.0-only**. Based on and compatible with [COMPUTE for M-VAVE Black Box](https://github.com/alexknip-volgastimme/compute-blackbox).
