@@ -44,13 +44,15 @@ def main():
             )
             page = context.new_page()
 
-            # Simulate Android WebView: native BLE bridge present, no Web MIDI API.
+            # Simulate Android Chromium WebView where requestMIDIAccess EXISTS alongside BLE.
             page.add_init_script(
                 """
-                Object.defineProperty(navigator, 'requestMIDIAccess', {
-                  value: undefined,
-                  configurable: true
-                });
+                if (!navigator.requestMIDIAccess) {
+                  Object.defineProperty(navigator, 'requestMIDIAccess', {
+                    value: async () => ({ inputs: new Map(), outputs: new Map(), addEventListener() {} }),
+                    configurable: true
+                  });
+                }
                 Object.defineProperty(navigator, 'bluetooth', {
                   value: { requestDevice: async () => { throw new Error('mock'); } },
                   configurable: true
@@ -75,6 +77,10 @@ def main():
 
             transport = page.locator("#transport").input_value()
             assert transport == "Bluetooth", f"Expected Bluetooth default, got {transport!r}"
+            cp_transport = page.locator("#cp-transport").input_value()
+            assert cp_transport == "Bluetooth", f"Expected #cp-transport Bluetooth, got {cp_transport!r}"
+            state_text = page.locator("#state").text_content() or ""
+            assert state_text == "Waiting for Bluetooth", f"Expected 'Waiting for Bluetooth', got {state_text!r}"
 
             # Check initial Tone view & Scene A-D prompt area
             assert page.locator("#live-scenes").is_visible(), "Scene bar not visible in Tone view"

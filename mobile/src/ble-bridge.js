@@ -211,13 +211,17 @@ export function createCapacitorBluetooth(bleClient, options = {}) {
   return {
     async requestDevice(requestOptions = {}) {
       await ensureInitialized();
+      if (typeof bleClient.isEnabled === "function" && !(await bleClient.isEnabled())) {
+        await bleClient.requestEnable?.();
+      }
       const optionalServices =
         Array.isArray(requestOptions.optionalServices) && requestOptions.optionalServices.length
           ? requestOptions.optionalServices
           : [COMPUTE_SERVICE];
       const raw = await bleClient.requestDevice({
         namePrefix: "COMPUTE",
-        optionalServices
+        optionalServices,
+        scanMode: 2
       });
       if (!raw || !raw.deviceId) {
         throw new Error("No COMPUTE pedal selected");
