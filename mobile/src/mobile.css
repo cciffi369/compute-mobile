@@ -1,0 +1,708 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* COMPUTE Mobile — touch-first overrides layered after editor.css and copilot.css */
+
+:root {
+  --control-font: "Iosevka Aile UI", system-ui, "Segoe UI", sans-serif;
+  --m-bg: #060911;
+  --m-panel: #0c121d;
+  --m-surface: #131c2b;
+  --m-surface-2: #1a2538;
+  --m-border: #2a374c;
+  --m-text: #f3f5f8;
+  --m-muted: #9aa9be;
+  --m-accent: #ffcf00;
+  --m-ok: #45d483;
+  --m-warn: #f5b942;
+  --m-err: #ff6b6b;
+  --m-nav-h: 64px;
+  --m-radius: 12px;
+  --m-radius-sm: 8px;
+}
+
+html, body {
+  background: var(--m-bg);
+  color: var(--m-text);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.m-app {
+  padding: env(safe-area-inset-top) 0 calc(var(--m-nav-h) + env(safe-area-inset-bottom) + 12px) 0;
+  margin: 0;
+  font-family: var(--control-font);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+body.m-app.cp-open {
+  padding: 0;
+}
+
+#editor-view {
+  padding: 0 12px 16px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.m-hidden-tabs {
+  display: none !important;
+}
+
+/* Top bar */
+.m-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(6, 9, 17, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--m-border);
+  margin: 0 -12px 10px;
+  padding: 10px 12px 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.m-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.m-brand h1 {
+  margin: 0;
+  min-height: 0;
+}
+
+.m-badge {
+  font: 700 10px/1 var(--control-font);
+  letter-spacing: 0.08em;
+  color: var(--m-bg);
+  background: var(--m-accent);
+  padding: 4px 7px;
+  border-radius: 999px;
+}
+
+.m-conn-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 8px;
+  padding: 0 !important;
+  min-width: 0;
+}
+
+.m-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--m-muted);
+  box-shadow: 0 0 0 3px rgba(154, 169, 190, 0.16);
+}
+.m-dot[data-state="ok"] {
+  background: var(--m-ok);
+  box-shadow: 0 0 0 3px rgba(69, 212, 131, 0.22);
+}
+.m-dot[data-state="busy"] {
+  background: var(--m-warn);
+  box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.22);
+}
+.m-dot[data-state="error"] {
+  background: var(--m-err);
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+}
+
+.m-state {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px !important;
+  color: var(--m-muted) !important;
+}
+
+.m-fw-tag {
+  font-size: 11px;
+  color: var(--m-muted);
+  white-space: nowrap;
+  display: none;
+}
+
+#editor-view .m-connect-btn {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font: 700 13px/1 var(--control-font);
+  border: 1px solid var(--m-accent);
+  background: var(--m-accent);
+  color: #060911;
+}
+#editor-view .m-connect-btn[data-connected="true"] {
+  background: transparent;
+  color: var(--m-text);
+  border-color: var(--m-border);
+}
+
+/* Rounded modern controls inside editor */
+#editor-view :is(button, input, select) {
+  border-radius: var(--m-radius-sm);
+  border-color: var(--m-border);
+  background: var(--m-surface);
+  color: var(--m-text);
+  font-family: var(--control-font);
+  min-height: 44px;
+}
+
+#editor-view input[type="checkbox"] {
+  min-height: 22px;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--m-accent);
+}
+
+#editor-view .card {
+  border-radius: var(--m-radius);
+  border: 1px solid var(--m-border);
+  background: var(--m-panel);
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+#live-editor {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+/* Switch between Tone and Presets cleanly (never side-by-side on phone) */
+#live-controls {
+  display: block !important;
+  grid-template-columns: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+body.m-app .presets,
+body.m-app .sound {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  min-width: 0;
+}
+
+body.m-app:not([data-m-view="presets"]) .presets {
+  display: none !important;
+}
+body.m-app[data-m-view="presets"] .sound {
+  display: none !important;
+}
+
+/* Section headers */
+.m-section-head {
+  margin-bottom: 12px;
+}
+.m-section-head h2 {
+  font: 700 20px/1.15 var(--control-font) !important;
+  color: var(--m-text);
+  margin: 0 0 3px;
+}
+.m-section-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--m-muted);
+}
+
+/* Mobile preset bar in Tone view */
+#editor-view .m-preset-head {
+  position: static;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--m-panel);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius);
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.m-preset-nav {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#editor-view .m-icon-btn {
+  width: 40px;
+  min-width: 40px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  background: var(--m-surface);
+  color: var(--m-text);
+}
+
+#editor-view .m-preset-trigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+}
+
+.m-preset-label {
+  font: 700 10px/1 var(--control-font);
+  letter-spacing: 0.08em;
+  color: var(--m-accent);
+  margin-bottom: 2px;
+}
+
+#editor-view .m-preset-trigger h2 {
+  font: 600 14px/1.2 var(--control-font) !important;
+  color: var(--m-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  margin: 0;
+}
+
+.m-preset-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+#editor-view #sound-undo {
+  min-width: 40px;
+  width: 40px;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+#editor-view #live-save {
+  min-height: 44px;
+  padding: 0 12px;
+  font: 700 13px/1 var(--control-font);
+  background: var(--m-accent);
+  color: #060911;
+  border-color: var(--m-accent);
+}
+#editor-view #live-save:disabled {
+  opacity: 0.45;
+}
+
+/* Hero Scene Card in Tone View */
+.m-scene-card {
+  display: grid !important;
+  gap: 10px;
+  padding: 12px !important;
+  background: var(--m-panel);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius);
+  margin-bottom: 10px;
+}
+
+.m-scene-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.m-scene-title {
+  font: 700 11px/1 var(--control-font);
+  letter-spacing: 0.1em;
+  color: var(--m-accent);
+  margin-right: auto;
+}
+
+.m-bpm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12px/1 var(--control-font);
+  color: var(--m-muted);
+}
+
+#editor-view .m-bpm-pill input {
+  width: 62px !important;
+  min-height: 36px;
+  padding: 4px 6px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+#editor-view .m-stage-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  font: 600 12px/1 var(--control-font);
+  background: var(--m-surface-2);
+  color: var(--m-text);
+  border-color: var(--m-border);
+}
+
+#live-scenes.m-scenes {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+#editor-view #live-scenes.m-scenes button {
+  width: 100% !important;
+  min-height: 52px;
+  font: normal 1.7rem/1 var(--compute-font);
+  border-radius: 10px;
+  border: 1px solid var(--m-border);
+  background: var(--m-surface);
+  color: var(--m-text);
+}
+
+#editor-view #live-scenes.m-scenes button[aria-pressed="true"] {
+  background: var(--m-accent) !important;
+  color: #060911 !important;
+  border-color: var(--m-accent) !important;
+  box-shadow: 0 0 0 2px rgba(255, 207, 0, 0.25);
+}
+
+#editor-view #live-scenes:empty::before {
+  content: "Connect pedal to switch Scenes A – D";
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 14px 8px;
+  font-size: 13px;
+  color: var(--m-muted);
+  border: 1px dashed var(--m-border);
+  border-radius: 10px;
+}
+
+/* Signal Chain Card */
+.m-chain-card {
+  background: var(--m-panel);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius);
+  padding: 10px 8px !important;
+  margin-bottom: 10px;
+}
+
+.m-chain-card .cap-io {
+  font: 700 10px/1 var(--control-font);
+  color: var(--m-muted);
+}
+
+#live-chain {
+  flex: 1;
+  -webkit-overflow-scrolling: touch;
+}
+
+#live-chain article.tile {
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 104px;
+}
+
+#live-chain .tile .pw {
+  min-height: 34px;
+  border-radius: 0;
+}
+
+/* Selected effect block */
+#block {
+  border-radius: var(--m-radius);
+  border: 1px solid var(--m-border);
+  border-top: 3px solid var(--c, var(--m-accent));
+  background: var(--m-panel);
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+#block:empty {
+  display: none;
+}
+
+/* Sound tools */
+.m-sound-tools {
+  display: grid;
+  gap: 8px;
+}
+
+.m-sound-tools details {
+  background: var(--m-panel);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius);
+  padding: 10px 12px;
+}
+
+.m-sound-tools summary {
+  min-height: 34px;
+  font: 600 14px/1.2 var(--control-font) !important;
+  color: var(--m-text) !important;
+}
+
+.m-tool-body {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.m-range-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Presets view */
+body.m-app[data-m-view="presets"] .presets {
+  display: grid !important;
+  gap: 10px;
+}
+
+#live-presets {
+  width: 100%;
+  font: 600 15px/1.3 var(--control-font) !important;
+  padding: 6px;
+}
+
+#preset-actions {
+  background: var(--m-panel);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius);
+  padding: 12px;
+}
+
+#preset-actions summary {
+  font: 600 14px/1.2 var(--control-font) !important;
+  color: var(--m-text) !important;
+}
+
+/* Library segmented switcher */
+.m-lib-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--m-panel);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius);
+  padding: 4px;
+  margin-bottom: 10px;
+}
+
+#editor-view .m-lib-switch button {
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--m-muted);
+  font: 600 13px/1 var(--control-font);
+  border-radius: 8px;
+}
+
+#editor-view .m-lib-switch button[aria-selected="true"] {
+  background: var(--m-accent);
+  color: #060911;
+}
+
+/* Advanced Settings Accordions */
+#settings {
+  display: grid;
+  gap: 10px;
+}
+
+.m-accordion {
+  background: var(--m-panel);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius);
+  overflow: hidden;
+}
+
+.m-accordion > summary {
+  padding: 14px 14px;
+  font: 600 15px/1.2 var(--control-font);
+  color: var(--m-text);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--m-panel);
+}
+
+.m-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.m-accordion > summary::after {
+  content: "+";
+  color: var(--m-accent);
+  font: 700 18px/1 var(--control-font);
+}
+
+.m-accordion[open] > summary::after {
+  content: "−";
+}
+
+.m-accordion > .card {
+  border: 0;
+  border-top: 1px solid var(--m-border);
+  border-radius: 0;
+  background: var(--m-panel);
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.m-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.m-field-grid label,
+.m-transport-row {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--m-muted);
+}
+
+.m-toggle-row {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--m-text);
+  min-height: 40px;
+}
+
+#settings small,
+#settings .note {
+  color: var(--m-muted);
+  font-size: 12px;
+}
+
+#settings textarea,
+#settings pre {
+  background: var(--m-bg);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius-sm);
+  padding: 10px;
+  color: var(--m-text);
+  font-size: 12px;
+  max-width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+
+#settings #midi-rows {
+  grid-template-columns: 1fr;
+}
+
+/* Dialogs as clean mobile sheets */
+dialog {
+  width: min(94vw, 480px);
+  max-height: 86dvh;
+  overflow: auto;
+  border-radius: 16px;
+  border: 1px solid var(--m-border);
+  background: var(--m-panel);
+  color: var(--m-text);
+  padding: 16px;
+  font-family: var(--control-font);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+/* Stage / Copilot padding so persistent bottom nav never overlaps footer */
+#copilot {
+  box-sizing: border-box;
+  padding-bottom: calc(var(--m-nav-h) + env(safe-area-inset-bottom) + 8px) !important;
+}
+
+/* Persistent Bottom Navigation */
+.m-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: calc(var(--m-nav-h) + env(safe-area-inset-bottom));
+  padding: 4px 6px env(safe-area-inset-bottom);
+  box-sizing: border-box;
+  background: rgba(9, 14, 24, 0.98);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--m-border);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.m-bottom-nav button {
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--m-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 4px 2px;
+  font: 600 10px/1 var(--control-font);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.m-bottom-nav button[aria-pressed="true"] {
+  color: var(--m-accent);
+  background: rgba(255, 207, 0, 0.1);
+}
+
+.m-bottom-nav svg {
+  flex: none;
+}
+
+#library-status:empty {
+  display: none;
+}
+
+@media (max-width: 390px) {
+  #editor-view {
+    padding: 0 8px 14px;
+  }
+  .m-topbar {
+    margin: 0 -8px 8px;
+    padding: 8px 8px 6px;
+  }
+  .m-bottom-nav button {
+    font-size: 9.5px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --m-nav-h: 52px;
+  }
+  .m-bottom-nav button {
+    flex-direction: row;
+    gap: 6px;
+  }
+}

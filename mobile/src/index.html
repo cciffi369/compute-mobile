@@ -1,0 +1,692 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only. Mobile UI wrapping the COMPUTE web editor protocol. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="tone3000-client-id" content="t3k_pub_Hpmv7SQtF0MEC_uyNpcs6p5Zh_EHkb6G">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#060911">
+<link rel="icon" type="image/svg+xml" sizes="any" href="./icons/editor.svg?v=classic-c">
+<script type="importmap">
+{
+  "imports": {
+    "./bluetooth-editor.js?v=lib6-1": "./bluetooth-editor.js?v=abi16-090",
+    "./control-cache.js?v=editor-081": "./control-cache.js?v=abi16-090",
+    "./demo-page.js?v=lib6-1": "./demo-page.js?v=offline-1",
+    "./demo-pedal.js?v=lib6-1": "./demo-pedal.js?v=usb-097",
+    "./dev-preset.js?v=editor-081": "./dev-preset.js?v=offline-1",
+    "./dma-report.js?v=dma-095-fix": "./dma-report.js?v=dma-099-alpha",
+    "./editor-firmware.js?v=1": "./editor-firmware.js?v=compat-2",
+    "./editor-firmware.js?v=lib6-1": "./editor-firmware.js?v=compat-2",
+    "./editor-page.js?v=lib6-1": "./editor-page.js?v=graph-096",
+    "./editor-layout.js": "./editor-layout.js?v=editor-perf-1",
+    "./editor.js?v=lib6-1": "./editor.js?v=dma-099-alpha",
+    "./firmware-version.js?v=1": "./firmware-version.js?v=compat-2",
+    "./firmware-info.js?v=editor-081": "./firmware-info.js?v=compat-2",
+    "./lib5-space.js": "./lib5-space.js?v=lib6-public-1",
+    "./lib6.js": "./lib6.js?v=nor-upgrade-1",
+    "./llfx-categories.js?v=llfx-colors-01": "./llfx-categories.js?v=llfx-colors-098",
+    "./llfx-description.js?v=tempo-1": "./llfx-description.js?v=library-01",
+    "./llfx.js?v=dma-082": "./llfx.js?v=usb-097",
+    "./llfx.js?v=dma-085": "./llfx.js?v=usb-097",
+    "./llfx.js?v=editor-081": "./llfx.js?v=usb-097",
+    "./llfx.js?v=lib6-1": "./llfx.js?v=usb-097",
+    "./memory.js?v=editor-081": "./memory.js?v=memory-install-1",
+    "./memory.js?v=lib6-1": "./memory.js?v=memory-install-1",
+    "./memory-transfer.js": "./memory-transfer.js?v=usb-097",
+    "./module-library.js?v=ui-081": "./module-library.js?v=community-alpha-1",
+    "./module-ui.js?v=ui-081": "./module-ui.js?v=usb-097",
+    "./packing.js": "./packing.js?v=lib6-public-1",
+    "./preset-banks.js": "./preset-banks.js?v=editor-perf-1",
+    "./preset-banks.js?v=lib6-1": "./preset-banks.js?v=editor-perf-1",
+    "./pxota.js?v=identity-1": "./pxota.js?v=lib6-public-1",
+    "./pxpkg.js": "./pxpkg.js?v=lib6-public-1",
+    "./recovery.js?v=editor-081": "./recovery.js?v=nor-upgrade-1",
+    "./tone3000.js?v=demo-tone-1": "./tone3000.js?v=offline-1",
+    "./split-merge.js?v=editor-081": "./split-merge.js?v=abi15-088",
+    "./stock-midi.js?v=editor-081": "./stock-midi.js?v=lib6-public-1",
+    "./stock-plan.js?v=backup-089-pono": "./stock-plan.js?v=usb-099",
+    "./stock-plan.js?v=editor-081": "./stock-plan.js?v=usb-099",
+    "./transition.js": "./transition.js?v=nor-upgrade-1",
+    "./transition.js?v=lib6-verify2": "./transition.js?v=nor-upgrade-1",
+    "./unified.js": "./unified.js?v=nor-upgrade-1",
+    "./unified.js?v=editor-081": "./unified.js?v=nor-upgrade-1"
+  }
+}
+</script>
+<title>COMPUTE Mobile</title>
+<link rel="stylesheet" href="editor.css?v=community-alpha-1">
+<link rel="stylesheet" href="copilot.css?v=letters-1">
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body class="m-app" data-m-view="tone">
+<main class="wrap" id="editor-view">
+  <header class="m-topbar">
+    <div class="m-brand">
+      <h1 class="compute-mark"><img src="./icons/compute-wordmark.svg" width="94" height="21" alt="COMPUTE"></h1>
+      <span class="m-badge">BLE</span>
+    </div>
+    <section class="device-bar m-conn-bar" aria-label="Pedal connection">
+      <span class="m-dot" id="m-status-dot" aria-hidden="true"></span>
+      <span class="pill m-state" id="state" role="status">Waiting for Bluetooth</span>
+      <strong id="pedal-version" class="m-fw-tag"></strong>
+      <button class="go m-connect-btn" id="connect" type="button" disabled>Connect</button>
+    </section>
+  </header>
+
+  <!-- Hidden legacy tab triggers preserved for editor-page.js routing -->
+  <nav class="tabs m-hidden-tabs" aria-hidden="true">
+    <button id="tab-sound" type="button" aria-pressed="true">Sound</button>
+    <button id="tab-library" type="button" aria-pressed="false">Library</button>
+    <button id="tab-memory" type="button" aria-pressed="false" aria-controls="memory-view">Memory</button>
+    <button id="tab-settings" type="button" aria-pressed="false">Settings</button>
+  </nav>
+
+  <!-- Segmented switcher shown when Library or Memory is active -->
+  <div class="m-lib-switch" id="m-lib-switch" hidden role="tablist" aria-label="Library sections">
+    <button type="button" id="m-sub-library" role="tab" aria-selected="true">Effects &amp; IRs</button>
+    <button type="button" id="m-sub-memory" role="tab" aria-selected="false">Memory Map</button>
+  </div>
+
+  <section class="card m-notice" id="nomidi" hidden>
+    <p id="transport-help" class="msg err">Bluetooth LE is required to connect to your COMPUTE pedal.</p>
+  </section>
+
+  <!-- Advanced Settings -->
+  <section id="settings" hidden>
+    <div class="m-section-head">
+      <h2>Advanced Settings</h2>
+      <p>Full hardware, MIDI, preset, and diagnostic controls.</p>
+    </div>
+
+    <details class="m-accordion" open>
+      <summary>Global Pedal Settings</summary>
+      <fieldset class="card" id="panel-global" disabled>
+        <legend class="visually-hidden">Global Settings</legend>
+        <div class="m-field-grid">
+          <label>Live FSW
+            <select id="live-fsw">
+              <option value="0">Scenes</option>
+              <option value="1">Presets</option>
+              <option value="2">Presets if Ext</option>
+              <option value="3">Scenes if Ext</option>
+            </select>
+          </label>
+          <label id="recall-setting">Recall Scene
+            <select id="recall-scene">
+              <option value="0">Always A</option>
+              <option value="1">Last Used</option>
+            </select>
+          </label>
+          <label>Default Page
+            <select id="default-page">
+              <option value="0">Chain</option>
+              <option value="1">Live</option>
+            </select>
+          </label>
+        </div>
+        <small id="ext-hint">Ext means a connected BLE MIDI controller. An editor connection alone does not count.</small>
+      </fieldset>
+    </details>
+
+    <details class="m-accordion" open>
+      <summary>Performance &amp; Clock</summary>
+      <fieldset id="system-controls" class="card" disabled>
+        <legend class="visually-hidden">Performance &amp; MIDI</legend>
+        <div class="m-field-grid">
+          <label>Latency Override
+            <select id="latency-override" disabled>
+              <option value="0">PRESET</option>
+              <option value="1">AUTO SAFE</option>
+              <option value="2">1.8 ms</option>
+              <option value="3">3.1 ms</option>
+              <option value="4">5.8 ms</option>
+            </select>
+          </label>
+          <label>Clock Source
+            <select id="live-clock">
+              <option value="0">USB</option>
+              <option value="1">Internal</option>
+              <option value="2">Bluetooth MIDI</option>
+            </select>
+          </label>
+        </div>
+        <label class="m-toggle-row"><input id="live-thru" type="checkbox"><span>MIDI Thru</span></label>
+      </fieldset>
+    </details>
+
+    <details class="m-accordion">
+      <summary>Current Preset Settings</summary>
+      <fieldset class="card" id="preset-settings" disabled>
+        <legend class="visually-hidden">Preset Settings</legend>
+        <label class="m-toggle-row"><input id="live-midi-bpm" type="checkbox"><span>MIDI BPM</span></label>
+        <label class="m-toggle-row"><input id="long-tap-mute" type="checkbox" aria-describedby="auto-tap-help"><span>Mute input during Auto Tap</span></label>
+        <small id="auto-tap-help">Hold LEFT for 1.2 seconds to detect tempo from your playing. With mute on, you hear only the effect tails.</small>
+        <div class="m-field-grid">
+          <label id="usb-send-row" hidden>USB Send
+            <select id="usb-send">
+              <option value="0">RAW DI</option>
+              <option value="1">POST GATE</option>
+              <option value="2">OUTPUT</option>
+            </select>
+          </label>
+          <label id="usb-return-row" hidden>USB Return
+            <select id="usb-return">
+              <option value="0">OFF</option>
+              <option value="1">INPUT</option>
+              <option value="2">OUTPUT</option>
+            </select>
+          </label>
+          <label>Overclock on Recall
+            <select id="live-overclock">
+              <option value="0">OFF</option>
+              <option value="1">AUTO</option>
+              <option value="2">ON</option>
+            </select>
+          </label>
+        </div>
+        <small>Save and reload this preset to apply the clock setting.</small>
+      </fieldset>
+    </details>
+
+    <details class="m-accordion">
+      <summary>Preset MIDI Assignments</summary>
+      <fieldset class="card" id="midi-preset" disabled>
+        <legend class="visually-hidden">Preset Settings · MIDI Assignments</legend>
+        <p class="note">Up to eight targets. Share a CC or set MIN above MAX to invert. Save the preset to keep your assignments.</p>
+        <div id="midi-rows"></div>
+      </fieldset>
+    </details>
+
+    <details class="m-accordion">
+      <summary>Global MIDI Commands</summary>
+      <fieldset class="card" id="midi-global" disabled>
+        <legend class="visually-hidden">Global Settings · MIDI</legend>
+        <div id="midi-commands"></div>
+        <p class="note" id="midi-bank-help" hidden>Bank Select uses CC0 value 0, CC32 value 0–7, then Program Change 0–39 on the same input and channel. Leave both CCs unassigned. Bank Prev and Bank Next skip empty banks and recall the last used preset.</p>
+        <div class="row"><button type="button" id="midi-defaults">Restore MIDI Defaults</button></div>
+        <p class="note">Scene Select uses values 0–3 for A–D. Use momentary switches for the other commands. Global commands take priority.</p>
+      </fieldset>
+    </details>
+
+    <details class="m-accordion">
+      <summary>Connection &amp; Diagnostics</summary>
+      <div class="card">
+        <label class="m-transport-row">Transport
+          <select aria-label="Connection transport" id="transport">
+            <option>USB</option>
+            <option>Bluetooth</option>
+          </select>
+        </label>
+        <p class="note m-toggle-row"><input id="installation-statistics" type="checkbox" checked><span>Share anonymous installation statistics</span></p>
+        <dl class="dev" id="devinfo" hidden>
+          <dt>Pedal</dt><dd id="d-model"></dd>
+          <dt>Version</dt><dd id="d-fw"></dd>
+          <dt>Port</dt><dd id="d-port"></dd>
+        </dl>
+        <p id="usb-note" class="note" hidden>USB required for module and resource transfers, preset files, diagnostics and firmware.</p>
+      </div>
+
+      <details id="connection-log" class="card">
+        <summary>Bluetooth Connection Log</summary>
+        <p class="note">Local to this session until reload.</p>
+        <textarea id="connection-text" rows="8" readonly aria-label="Bluetooth Connection Log" placeholder="No Bluetooth attempts yet"></textarea>
+        <div class="row">
+          <button id="copy-connection" type="button" disabled>Copy log</button>
+          <span id="copy-result" role="status"></span>
+        </div>
+      </details>
+
+      <div class="card">
+        <pre id="firmware-details"></pre>
+        <div class="row">
+          <label>Report
+            <select id="diag-scope">
+              <option value="full">Full diagnostics</option>
+              <option value="dma">DMA Diagnostics</option>
+              <option value="bluetooth">Bluetooth Diagnostics</option>
+              <option value="cpu">CPU1 Diagnostics</option>
+              <option id="diag-hwdsp" value="hwdsp" disabled hidden>Hardware DSP</option>
+            </select>
+          </label>
+          <label id="hwdsp-test-row" hidden>Test
+            <select id="hwdsp-test">
+              <option value="5">ALL</option>
+              <option value="1">FFT</option>
+              <option value="2">Vector Core</option>
+              <option value="3">EQ</option>
+              <option value="4">SRC</option>
+            </select>
+          </label>
+          <label id="hwdsp-mode-row" hidden>Mode
+            <select id="hwdsp-mode">
+              <option value="live">With audio</option>
+              <option value="isolated">Isolated (pauses audio)</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button id="read-bt" disabled>Read Report</button>
+          <button id="copy-bt" disabled>Copy Diagnostics</button>
+        </div>
+        <p id="bt-message" role="status"></p>
+        <div id="nor-tools" hidden>
+          <p class="note">Audio pauses during both reads. Keep the NOR backup private.</p>
+          <button id="dump-nor" disabled>Dump NOR Flash</button>
+          <progress id="nor-progress" max="2097152" value="0" hidden></progress>
+          <output id="nor-result" role="status"></output>
+          <a id="nor-file" download="COMPUTE-NOR.bin" hidden>Save verified BIN</a>
+        </div>
+        <pre id="bt-report" tabindex="0"></pre>
+        <output id="sync-timing"></output>
+        <output id="edit-timing"></output>
+      </div>
+    </details>
+  </section>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <h2 id="import-title">Import preset</h2>
+    <p id="import-filename"></p>
+    <label>Destination <select id="import-target"></select></label>
+    <div class="row"><button id="import-cancel" autofocus>Cancel</button><button id="import-write" class="go">Import</button></div>
+  </dialog>
+  <dialog id="save-as-dialog" aria-labelledby="save-as-title">
+    <h2 id="save-as-title">Save preset as</h2>
+    <label>Destination <select id="save-as-target"></select></label>
+    <label>Name <input id="save-as-name" maxlength="16" autocomplete="off"></label>
+    <label>Color <select id="save-as-color"></select></label>
+    <div class="row"><button id="save-as-cancel" autofocus>Cancel</button><button id="save-as-write" class="go">Save</button></div>
+  </dialog>
+
+  <p id="library-status" class="msg" role="status"></p>
+  <button id="library-cancel" type="button" hidden>Cancel transfer</button>
+
+  <!-- Main Tone & Presets workspace -->
+  <section class="card" id="live-editor">
+    <fieldset id="live-controls" disabled>
+      <!-- Presets Panel (shown in Presets bottom tab) -->
+      <aside class="presets">
+        <div class="m-section-head">
+          <h2>Presets &amp; Banks</h2>
+          <p>Tap a preset to load, or manage banks and backups.</p>
+        </div>
+        <section id="banks" hidden>
+          <label for="bank-list">Preset bank</label>
+          <select id="bank-list"></select>
+          <details>
+            <summary>Manage banks</summary>
+            <div class="preset-buttons">
+              <button id="bank-new" type="button">New bank</button>
+              <button id="bank-rename" type="button">Rename</button>
+              <button id="bank-export" type="button">Export .llb</button>
+              <button id="bank-import" type="button">Import .llb</button>
+              <button id="bank-delete" type="button">Delete bank</button>
+            </div>
+            <input hidden type="file" id="bank-file" accept=".llb">
+            <small id="bank-space"></small>
+          </details>
+        </section>
+        <label><span class="visually-hidden">Search presets</span><input id="preset-search" type="search" placeholder="Search presets"></label>
+        <label><span class="visually-hidden">Presets in current bank</span><select id="live-presets" size="10"></select></label>
+
+        <details id="preset-actions" open>
+          <summary>Manage presets</summary>
+          <div class="preset-buttons">
+            <button id="preset-save" type="button" class="go">Save</button>
+            <button id="live-copy" type="button">Save as…</button>
+            <button id="live-new" type="button">New empty preset</button>
+          </div>
+          <label for="live-name">Name</label>
+          <div class="preset-name">
+            <input id="live-name" maxlength="16" autocomplete="off">
+            <button id="live-rename" type="button" aria-label="Apply preset name" title="Apply name (Enter)">Set</button>
+          </div>
+          <fieldset id="preset-color"><legend>Preset color</legend><div id="preset-swatches"></div></fieldset>
+          <div class="preset-files">
+            <button id="live-import" type="button">Import .llp</button>
+            <input type="file" id="live-file" accept=".llp" hidden>
+            <button id="live-export" type="button" title="Export the selected saved slot without unsaved changes">Export saved</button>
+          </div>
+        </details>
+      </aside>
+
+      <!-- Sound / Tone Editor Panel (default view) -->
+      <section class="sound">
+        <div class="preset-head m-preset-head">
+          <div class="m-preset-nav">
+            <button type="button" id="m-preset-prev" class="m-icon-btn" aria-label="Previous preset">‹</button>
+            <button type="button" id="m-preset-open" class="m-preset-trigger" aria-label="Open presets list">
+              <span class="m-preset-label">ACTIVE PRESET</span>
+              <h2 id="live-status" role="status">Connect a COMPUTE pedal.</h2>
+            </button>
+            <button type="button" id="m-preset-next" class="m-icon-btn" aria-label="Next preset">›</button>
+          </div>
+          <div class="m-preset-actions">
+            <button type="button" id="sound-undo" title="Undo" aria-label="Undo" aria-keyshortcuts="Control+z Meta+z" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 10l6 6M4 10h10a6 6 0 0 1 0 12h-2"/></svg>
+            </button>
+            <button id="live-save" type="button" class="go">Save</button>
+          </div>
+        </div>
+
+        <!-- Hero Scene Switcher Card -->
+        <div class="performance-row m-scene-card">
+          <div class="m-scene-head">
+            <span class="m-scene-title">SCENE</span>
+            <label class="m-bpm-pill">BPM <input id="live-bpm" type="number" min="30" max="250" step="1"></label>
+            <button type="button" id="m-open-stage" class="m-stage-btn">Stage Mode</button>
+          </div>
+          <div class="row m-scenes" id="live-scenes" aria-label="Scenes"></div>
+        </div>
+
+        <div class="chain-wrap m-chain-card">
+          <span class="cap-io">IN</span>
+          <div id="live-chain" class="chain" role="group" aria-label="Signal chain"></div>
+          <span class="cap-io">OUT</span>
+        </div>
+
+        <div id="sound-feedback" class="sound-feedback msg" hidden>
+          <span id="sound-feedback-text" role="status"></span>
+          <button id="sound-feedback-dismiss" type="button" aria-label="Dismiss message">×</button>
+        </div>
+
+        <section id="block" class="block" aria-label="Selected effect"></section>
+
+        <div class="sound-tools m-sound-tools">
+          <details>
+            <summary>Noise gate</summary>
+            <div class="m-tool-body">
+              <label class="m-toggle-row"><input type="checkbox" id="live-gate"><span>Gate enabled</span></label>
+              <label class="m-range-row"><span>Threshold</span>
+                <input type="range" id="live-threshold" min="0" max="25" step="1" value="0" aria-valuetext="AUTO">
+                <span id="live-threshold-value" class="value" aria-hidden="true">AUTO</span>
+              </label>
+              <div class="m-field-grid">
+                <label>Attack <select id="live-attack"></select></label>
+                <label>Release <select id="live-release"></select></label>
+              </div>
+            </div>
+          </details>
+          <details>
+            <summary>Base latency &amp; DSP limit</summary>
+            <div class="m-tool-body">
+              <label>Base latency <select id="live-latency" aria-label="Base latency"></select></label>
+              <label title="Applies only when the effective latency is fixed.">DSP limit % <input type="number" id="live-limit" min="50" max="90" disabled></label>
+              <button id="live-set-latency" type="button">Apply latency</button>
+              <small id="live-latency-override" hidden></small>
+              <small>Additional effect latency may apply.</small>
+            </div>
+          </details>
+        </div>
+      </section>
+    </fieldset>
+  </section>
+
+  <dialog id="tone-import">
+    <form method="dialog">
+      <img src="tone3000.svg" width="145" alt="TONE3000">
+      <h3></h3>
+      <img id="tone-photo" width="96" alt="" hidden>
+      <img id="tone-avatar" width="32" alt="" hidden>
+      <a target="_blank" rel="noopener noreferrer"></a>
+      <p></p>
+      <label>Model <select></select></label>
+      <output></output>
+      <div class="row"><button value="import" class="go">Import to pedal</button><button value="cancel">Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="add-dialog" aria-labelledby="add-heading">
+    <h2 id="add-heading">Add FX</h2>
+    <label>Position <select id="add-position"></select></label>
+    <select id="add-source" hidden>
+      <option value="installed">Installed</option>
+      <option value="github">GitHub</option>
+      <option value="local">Local LLFX / NAM</option>
+    </select>
+    <div class="row" id="add-tabs">
+      <button type="button" data-source="installed">Installed</button>
+      <button type="button" data-source="github">Available</button>
+      <button type="button" data-source="local">Local file</button>
+    </div>
+    <label>Search <input id="add-search" placeholder="Effect or category" type="search" autocomplete="off"></label>
+    <select id="add-module" aria-label="Module" hidden></select>
+    <div id="add-results" aria-label="Effects"></div>
+    <output id="add-status" role="status" aria-live="polite"></output>
+    <input type="file" id="add-file" multiple accept=".llfx,.nam,.namb" aria-label="Local LLFX or NAM captures" hidden>
+    <div class="row">
+      <button type="button" id="add-nam">ADD NAM</button>
+      <button id="add-apply" type="button" class="go">Add</button>
+      <button id="add-cancel" type="button">Cancel</button>
+    </div>
+  </dialog>
+
+  <!-- Library View -->
+  <section class="card" id="module-library" hidden>
+    <h2>Library</h2>
+    <div class="resource-tools">
+      <details>
+        <summary>Import LLFX / NAM</summary>
+        <label>Local LLFX or NAM captures <input id="library-file" type="file" multiple accept=".llfx,.nam,.namb"></label>
+        <button id="library-local" type="button">Install local file</button>
+      </details>
+      <details id="ir-controls" class="ir-manager">
+        <summary id="ir-heading">Cabinet IRs</summary>
+        <p>IR slots are shared across presets. Select an installed IR in CAB IR to use it.</p>
+        <div class="ir-group">
+          <h4>Install or replace an IR</h4>
+          <label>Source
+            <select id="ir-source">
+              <option value="wav">Local WAV</option>
+              <option value="local">Local .llir</option>
+              <option>Atlanta</option>
+              <option>212modern</option>
+              <option>1960A</option>
+              <option>1960V</option>
+              <option>Recto</option>
+              <option>SVT</option>
+            </select>
+          </label>
+          <label id="ir-wav-slot-label">Destination slot <select id="ir-wav-slot"></select></label>
+          <label id="ir-length-label">Length
+            <select id="ir-length">
+              <option value="0">Short · 512 samples</option>
+              <option value="1">Long · 8192 samples</option>
+            </select>
+          </label>
+          <label id="ir-file-label">IR file <input type="file" id="ir-file" accept=".wav,audio/wav"></label>
+          <p id="ir-destination" class="note"></p>
+          <button id="ir-install" type="button">Install IR</button>
+        </div>
+        <div class="ir-group">
+          <h4>Installed IRs</h4>
+          <label>IR on pedal <select id="ir-installed"></select></label>
+          <button id="ir-remove" type="button">Delete selected IR</button>
+          <p id="ir-empty" class="note" hidden>No IRs installed.</p>
+        </div>
+        <output id="ir-timing"></output>
+      </details>
+    </div>
+    <div class="catalog-tools">
+      <div class="row library-sources" role="group" aria-label="Library source">
+        <button type="button" id="source-official" value="official" aria-pressed="true">Official</button>
+        <button type="button" id="source-community" value="community" aria-pressed="false">Community α</button>
+      </div>
+      <output id="library-count"></output>
+      <span id="library-space"></span>
+      <div class="row">
+        <button id="library-refresh" type="button">Refresh catalog</button>
+        <button id="library-update-all" type="button" disabled>Update all</button>
+      </div>
+    </div>
+    <div class="row library-filters">
+      <label>Search <input id="library-search" type="search" autocomplete="off"></label>
+      <label>Show
+        <select id="library-filter">
+          <option value="all">All</option>
+          <option value="installed">Installed</option>
+          <option value="available">Available</option>
+          <option value="updates">Updates</option>
+          <option value="compute" selected>COMPUTE</option>
+          <option value="new">New</option>
+        </select>
+      </label>
+    </div>
+    <div id="community-info" hidden>
+      <div id="community-empty" hidden>
+        <h2>Community Library is open.</h2>
+        Be the first to share an effect for COMPUTE.
+      </div>
+      <div id="community-status" role="status"></div>
+      <div class="row">
+        <a href="https://github.com/alexknip-volgastimme/COMPUTE-community/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Submit an effect</a>
+        <a id="community-guide" href="https://github.com/alexknip-volgastimme/COMPUTE-community/blob/main/CONTRIBUTING.md#getting-started" target="_blank" rel="noopener noreferrer" hidden>Developer guide</a>
+        <span>Community effects are created by independent developers and may be experimental.</span>
+      </div>
+    </div>
+    <fieldset id="library-packages"><legend>LLFX</legend><div id="library-online"></div></fieldset>
+  </section>
+
+  <dialog id="memory-menu" aria-labelledby="memory-title">
+    <h3 id="memory-title"></h3>
+    <div id="memory-body"></div>
+    <div class="row" id="memory-actions"></div>
+  </dialog>
+
+  <!-- Memory View -->
+  <section class="card" id="memory-view" aria-label="Memory" hidden>
+    <div class="row">
+      <button id="memory-new" type="button">+ Add</button>
+      <button id="memory-import" type="button">Import</button>
+      <button id="memory-export" type="button">Export</button>
+      <button class="alt" id="memory-select" type="button" aria-pressed="false">Select</button>
+      <button class="alt" id="memory-unused" type="button" aria-pressed="false">Unused</button>
+      <input id="memory-files" type="file" multiple hidden accept=".llfx,.llb,.llir,.lir,.mpu,.nam,.namb,.compute-pack">
+    </div>
+    <div id="memory-batch" class="row" hidden>
+      <span id="memory-count"></span>
+      <button id="memory-download" type="button">Download</button>
+      <button id="memory-update" type="button">Update</button>
+      <button id="memory-delete" type="button">Delete</button>
+    </div>
+    <dl class="memory-totals">
+      <div><dt>Available</dt><dd id="memory-free">—</dd></div>
+      <div><dt>Used</dt><dd id="memory-used">—</dd></div>
+      <div hidden><dt>Reserved</dt><dd id="memory-reserved">—</dd></div>
+    </dl>
+    <p class="msg" id="memory-status" role="status">Connect a pedal to view Memory.</p>
+    <button id="memory-cancel" type="button" hidden>Cancel read</button>
+    <p id="memory-progress" class="msg" role="status" hidden></p>
+    <button id="memory-retry" type="button" hidden>Retry</button>
+    <div id="memory-map" role="group" aria-label="Memory map" hidden></div>
+    <div id="memory-empty" hidden></div>
+    <dialog id="memory-details" aria-labelledby="memory-name">
+      <h3 id="memory-name"></h3>
+      <p id="memory-description"></p>
+      <div class="row" id="memory-options"></div>
+      <div class="row">
+        <button id="memory-add" type="button">Add to chain</button>
+        <button id="memory-library" type="button">Open Library</button>
+        <button id="memory-remove" type="button">Uninstall</button>
+        <form method="dialog"><button autofocus>Close</button></form>
+      </div>
+    </dialog>
+  </section>
+
+  <!-- Hidden legacy hooks -->
+  <div hidden>
+    <button id="dev-preset" class="alt" type="button" disabled>Dev Preset</button>
+    <output id="dev-preset-status" role="status"></output>
+    <a id="open-demo" href="demo.html">Demo</a>
+    <span id="offline-state">Offline APK</span>
+    <button type="button" id="install-web-app" hidden>Install</button>
+  </div>
+</main>
+
+<!-- Stage / Scene Mode (Copilot + Chromatic Tuner) -->
+<main id="copilot" aria-label="COMPUTE Stage & Scenes" hidden>
+  <header class="cp-bar">
+    <h1><img src="./icons/compute-wordmark.svg" width="81" height="18" alt="COMPUTE"> <span>/ STAGE</span></h1>
+    <div class="cp-tools">
+      <button id="cp-full" type="button" aria-label="Enter fullscreen" title="Fullscreen" hidden>⛶</button>
+      <a href="#sound" aria-label="Edit tone">Edit</a>
+    </div>
+  </header>
+  <section id="cp-play" aria-label="Performance">
+    <div class="cp-preset">
+      <button id="cp-prev" type="button" aria-label="Load previous preset" disabled>‹</button>
+      <span id="cp-number">--</span>
+      <div class="cp-name-box">
+        <button id="cp-connect-pedal" type="button">Connect pedal</button>
+        <span id="cp-name" hidden></span>
+      </div>
+      <button id="cp-next" type="button" aria-label="Load next preset" disabled>›</button>
+    </div>
+    <div class="cp-scenes" role="group" aria-label="Scenes">
+      <button class="cp-scene" id="cp-scene-0" type="button" aria-label="Scene A" aria-pressed="false" disabled><b>A</b></button>
+      <button class="cp-scene" id="cp-scene-1" type="button" aria-label="Scene B" aria-pressed="false" disabled><b>B</b></button>
+      <button class="cp-scene" id="cp-scene-2" type="button" aria-label="Scene C" aria-pressed="false" disabled><b>C</b></button>
+      <button class="cp-scene" id="cp-scene-3" type="button" aria-label="Scene D" aria-pressed="false" disabled><b>D</b></button>
+    </div>
+  </section>
+  <section id="cp-tuning" aria-label="Tuner" hidden>
+    <div class="cp-tune-info"><h2>Tuner</h2><span id="cp-muted"></span></div>
+    <div id="cp-pitch"><span id="cp-note">––</span><span id="cp-octave"></span></div>
+    <div class="cp-meter" id="cp-meter">
+      <div class="cp-track"><i id="cp-needle" hidden></i></div>
+      <div class="cp-ticks"><span>−50</span><span>−25</span><span>0</span><span>+25</span><span>+50</span></div>
+    </div>
+    <div class="cp-reading"><span id="cp-cents"></span><span id="cp-a4"></span></div>
+  </section>
+  <footer class="cp-footer">
+    <span id="cp-status" role="status">Waiting for Bluetooth</span>
+    <select aria-label="Connection transport" id="cp-transport" hidden><option>USB</option><option>Bluetooth</option></select>
+    <button id="cp-connect" type="button">Connect</button>
+    <button id="cp-tuner" type="button" disabled>Tuner</button>
+  </footer>
+</main>
+
+<!-- Persistent Thumb-Friendly Bottom Navigation -->
+<nav id="mobile-nav" class="m-bottom-nav" aria-label="Primary navigation">
+  <button type="button" data-m-nav="scenes" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <rect x="3" y="3" width="8" height="8" rx="1.5"/>
+      <rect x="13" y="3" width="8" height="8" rx="1.5"/>
+      <rect x="3" y="13" width="8" height="8" rx="1.5"/>
+      <rect x="13" y="13" width="8" height="8" rx="1.5"/>
+    </svg>
+    <span>Scenes</span>
+  </button>
+  <button type="button" data-m-nav="tone" aria-pressed="true">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.5" fill="currentColor"/>
+      <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.5" fill="currentColor"/>
+      <line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2.5" fill="currentColor"/>
+    </svg>
+    <span>Tone</span>
+  </button>
+  <button type="button" data-m-nav="presets" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M4 6h16M4 12h16M4 18h10"/>
+      <circle cx="19" cy="18" r="2"/>
+    </svg>
+    <span>Presets</span>
+  </button>
+  <button type="button" data-m-nav="library" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M4 4h6v16H4zM10 4h4v16h-4zM16 4l4 1-3 15-4-1z"/>
+    </svg>
+    <span>Library</span>
+  </button>
+  <button type="button" data-m-nav="advanced" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>
+    </svg>
+    <span>Advanced</span>
+  </button>
+</nav>
+
+<script type="module" src="mobile-boot.js"></script>
+</body>
+</html>

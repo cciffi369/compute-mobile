@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { sha256hex, verifyPackage } from "./pxpkg.js";
+
+// The first two public pairs are Current and Previous, in release order.
+const archivedModern = "m12-modern-01";
+// tools/stage_firmware.py inserts immutable release entries from the firmware header.
+const release = (version, digest) => ({version, digest, title:"COMPUTE "+version, series:"M12", paired:true});
+const builds = [
+  release("0.9.9-alpha", "c6962c3261739016be2a0c109a01324b201b688d39ae75adfeca81b2ff34614a"),
+  release("0.9.7", "457fa68fea026218b0badbcbfaf8f411b2a3bf6c05c4e9e41b0eed50d59baa24"),
+];
+export const defaultVersion = builds[0].version;
+export const previousVersion = builds[1].version;
+export const rollbackVersion = "0.9.4";
+// These public links select a named version, never an old build of it.
+const linked = ["0.9.6",rollbackVersion];
+const testing = [
+];
+export const installerVersion = requested =>
+  linked.includes(requested) || [...builds,...testing].some(entry=>entry.version===requested)
+    ? requested : defaultVersion;
+export const installerChannel = version => version===defaultVersion ? "Current" :
+  version===previousVersion ? "Previous" : version===rollbackVersion ? "Rollback" :
+  linked.includes(version) ? "Earlier version" : "Testing";
+// An interrupted transaction can pin a package older than either radio option.
+export const recoveryVersions = Object.freeze([...builds,...testing].map(entry=>entry.version)
+  .concat("0.9.7",...linked,"0.9.3","0.9.1","0.9.0","0.8.9"));
+const archivedPairs = {
+  "0.9.6": [
+    {...release("0.9.6", "e44ac1dc557a9e4a47b1780e803788b8bbafcd128f2a60d1648e674af4d7454d"),
+      manifest:"manifest-f6224d7764ba.json"},
+  ],
+  "0.9.3": [
+    {...release("0.9.3", "9032b76678d27ee254f9756e6237e591851c9619ddf0aa2eaa1d417d6de21148"),
+      manifest:"manifest-b7e06875a5f1.json"},
+  ],
+  "0.8.9": [
+    {...release("0.8.9", "e910b4775cf103ccef46be608e8ca8f721d157a78727db50dd5415eced183245"),
+      manifest:"manifest-d6abd858b1d0.json"},
+    {...release("0.8.9", "0f1630392d42b4f6880380d526744cff793530f1bdb8b17d263b8d1b49e63016"),
+      manifest:"manifest-120b31202a92.json"},
+  ],
+};
+export function archivedBuildCount(version) { return archivedPairs[version]?.length ?? 0; }
+
+async function getBytes(url) {
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) throw new Error("Could not load " + url + " — HTTP " + response.status);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+export async function loadBuild(version, modern=false, revision=0) {
+  if (version==="0.9.5") throw Error("Withdrawn COMPUTE build");
+  if (!Number.isInteger(revision) || revision<0 || revision>archivedBuildCount(version))
+    throw Error("Unknown archived build");
+  let build = revision ? archivedPairs[version][revision-1] :
+    builds.find(entry => entry.version === version) ?? testing.find(entry => entry.version === version);
+  if (!build) {
+    const {archive} = await import("./firmware-archive.js?v=archive4-"+defaultVersion);
+    build = archive(release, archivedModern).find(entry => entry.version === version);
+  }
+  if (!build) throw new Error("Unknown COMPUTE build");
+  if (modern && build.modern) return {...await loadBuild(build.modern), selection:version};
+  const dir = "./firmware/" + version + "/";
+  const manifest = await getBytes(dir + (build.manifest ?? "manifest.json"));
+  if (await sha256hex(manifest) !== build.digest) throw new Error("Manifest SHA-256 mismatch");
+  const meta = JSON.parse(new TextDecoder().decode(manifest));
+  const { packages, label } = meta;
+  // Stock MIDI has no trustworthy physical profile. Defer the only FWSC
+  // request until the staged backup reveals the native JLFS boundary.
+  if (modern===null) {
+    if (revision || version!==installerVersion(version) || meta.version!==version || !build.paired || packages.length!==2 ||
+        !packages.every(entry=>entry.layout==="LIB6")) throw Error("Invalid factory release");
+    return {version,selection:version,build:meta.build,label,layout:"LIB6",llfxAbi:meta.llfxAbi,packageFor:modern=>load(modern)};
+  }
+  return load(modern);
+
+  async function load(modern) {
+    const profile = modern ? "Modern" : "Legacy";
+    const entry = build.paired ? packages.find(p => p.profile === profile) : packages[0];
+    if (build.paired && (meta.product !== "COMPUTE" || meta.version !== version ||
+        packages.length !== 2 || entry?.protocolId !== "BlackBox_"+((entry?.layout==="LIB6" ? 976 : 974)+Number(modern))))
+      throw Error("Inconsistent firmware profile");
+    const pkg = await verifyPackage(await getBytes(dir + entry.file), entry);
+    return { ...pkg, label, displayLabel: build.modern || version===archivedModern ? "COMPUTE · Previous experimental build" : build.displayLabel ?? label, sha256: entry.sha256,
+      version, selection:version, file:entry.file, profile:entry.profile, llfxAbi:meta.llfxAbi, build:meta.build };
+  }
+}

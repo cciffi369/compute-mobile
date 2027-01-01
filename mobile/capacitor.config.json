@@ -1,0 +1,19 @@
+{
+  "appId": "io.compute.mobile",
+  "appName": "COMPUTE Mobile",
+  "webDir": "www",
+  "backgroundColor": "#060911",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Scanning for COMPUTE pedal...",
+        "cancel": "Cancel",
+        "availableDevices": "COMPUTE Pedals",
+        "noDeviceFound": "No COMPUTE pedal found. Check Bluetooth on pedal."
+      }
+    }
+  }
+}
