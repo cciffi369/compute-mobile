@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Verifies mobile/www/ asset bounds and 100% DOM ID coverage against web/editor.html.
+// Verifies mobile/www/ asset bounds, bundled offline manifest, preloaded
+// Factory Library .llfx SHA-256 checksums, and 100% DOM ID coverage.
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,6 +13,8 @@ const mobileDir = path.resolve(__dirname, "..");
 const repoRoot = path.resolve(mobileDir, "..");
 const webDir = path.join(repoRoot, "web");
 const wwwDir = path.join(mobileDir, "www");
+
+const sha256 = buf => createHash("sha256").update(buf).digest("hex");
 
 assert.ok(fs.existsSync(wwwDir), "mobile/www/ missing — run npm run build first");
 
@@ -34,7 +38,29 @@ walk(wwwDir);
 
 assert.equal(badFiles.length, 0, `Unexpected .bin files in mobile/www/: ${badFiles.join(", ")}`);
 const mb = totalBytes / (1024 * 1024);
-assert.ok(mb < 6, `mobile/www/ too large: ${mb.toFixed(2)} MB (limit 6.00 MB)`);
+assert.ok(mb < 10, `mobile/www/ too large: ${mb.toFixed(2)} MB (limit 10.00 MB)`);
+
+// Verify bundled-offline.json exists and has valid structure.
+const bundledPath = path.join(wwwDir, "bundled-offline.json");
+assert.ok(fs.existsSync(bundledPath), "bundled-offline.json missing");
+const bundled = JSON.parse(fs.readFileSync(bundledPath, "utf8"));
+assert.ok(bundled.upstreamBase?.startsWith("https://"), "Invalid upstreamBase");
+assert.ok(Array.isArray(bundled.shellIds) && bundled.shellIds.length > 200, "shellIds incomplete");
+
+// Verify preloaded Factory Library .llfx packages if catalog came from upstream offline manifest.
+let verifiedLlfx = 0;
+if (bundled.library?.revision) {
+  const catalogPath = path.join(wwwDir, "modules", "catalog.json");
+  assert.ok(fs.existsSync(catalogPath), "modules/catalog.json missing");
+  const catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
+  for (const row of catalog.modules || []) {
+    const filePath = path.join(wwwDir, "modules", row.file);
+    assert.ok(fs.existsSync(filePath), `Missing preloaded LLFX: modules/${row.file}`);
+    const actual = sha256(fs.readFileSync(filePath));
+    assert.equal(actual, row.sha256, `SHA-256 mismatch for preloaded LLFX: modules/${row.file}`);
+    verifiedLlfx += 1;
+  }
+}
 
 const mobileHtml = fs.readFileSync(path.join(wwwDir, "index.html"), "utf8");
 const mobileIds = new Set([...mobileHtml.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
@@ -59,13 +85,13 @@ const jsChecks = [
   { file: "memory.js", prefix: "memory-" }
 ];
 
-const ignoredDynamic = new Set([
-  "route-balance", // created dynamically inside editor.js
-  "memory-view"    // checked with prefix
-]);
+const ignoredDynamic = new Set(["route-balance", "memory-view"]);
 
 for (const { file, prefix } of jsChecks) {
-  const src = fs.readFileSync(path.join(webDir, file), "utf8");
+  const srcPath = fs.existsSync(path.join(wwwDir, file))
+    ? path.join(wwwDir, file)
+    : path.join(webDir, file);
+  const src = fs.readFileSync(srcPath, "utf8");
   const refs = new Set();
   for (const m of src.matchAll(/(?:\$|getElementById)\("([^"]+)"\)/g)) {
     const raw = m[1];
@@ -73,12 +99,14 @@ for (const { file, prefix } of jsChecks) {
     refs.add(id);
   }
   const missing = [...refs].filter(id => !mobileIds.has(id) && !ignoredDynamic.has(id)).sort();
-  assert.equal(missing.length, 0, `Missing DOM IDs referenced by web/${file}: ${missing.join(", ")}`);
+  assert.equal(missing.length, 0, `Missing DOM IDs referenced by ${path.relative(repoRoot, srcPath)}: ${missing.join(", ")}`);
 }
 
-// Verify bundled BLE bridge exists.
-assert.ok(fs.existsSync(path.join(wwwDir, "ble-bridge.bundle.js")), "ble-bridge.bundle.js missing");
+// Verify bundled BLE bridge and offline SW/updater exist.
+for (const required of ["ble-bridge.bundle.js", "offline-updater.js", "mobile-sw.js"]) {
+  assert.ok(fs.existsSync(path.join(wwwDir, required)), `${required} missing`);
+}
 
 console.log(
-  `OK: mobile/www is ${mb.toFixed(2)} MB, 0 .bin files, ${requiredIds.size}/${requiredIds.size} editor.html IDs present.`
+  `OK: mobile/www is ${mb.toFixed(2)} MB, 0 .bin files, ${requiredIds.size}/${requiredIds.size} editor.html IDs, ${verifiedLlfx} verified Factory LLFX.`
 );

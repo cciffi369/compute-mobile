@@ -48,10 +48,11 @@ jobs:
       - name: Sync web editor assets and Capacitor Android project
         run: npm run cap:sync
 
-      - name: Verify DOM and BLE bridge
+      - name: Verify DOM, BLE bridge, and offline delta updater
         run: |
           npm run verify
           npm run test:ble
+          npm run test:offline
 
       - name: Build Android APK
         working-directory: mobile/android

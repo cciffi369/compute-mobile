@@ -12,7 +12,7 @@ Edit tones, switch **Scenes A–D**, manage presets & banks, browse the LLFX/NAM
 
 ## Download
 
-Download the latest **`COMPUTE-Mobile-v0.1.0.apk`** from [**Releases**](https://github.com/cciffi369/compute-mobile/releases/latest).
+Download the latest **`COMPUTE-Mobile-v0.2.0.apk`** from [**Releases**](https://github.com/cciffi369/compute-mobile/releases/latest).
 
 *(Android may ask you to allow installing from unknown sources. This APK is currently signed with a standard debug keystore for direct sideloading.)*
 
@@ -45,6 +45,7 @@ Always connect **directly inside the COMPUTE Mobile app** — pairing through th
 
 ## Features
 
+- **Offline-first delta updates** — Bundles the official Sound Editor + full Factory Library inside the APK (`3.16 MB`), then downloads only changed SHA-256-verified files from GitHub Pages when online without rebuilding the APK. Incompatible editor updates are automatically skipped so your working copy stays intact. Community Library stays online on demand.
 - **Scenes / Stage Mode** — Full-screen 2×2 Scene A–D stomp pads, preset prev/next, and 1-tap Chromatic Tuner.
 - **Tone Editor** — Quick active preset bar, hero Scene A–D switcher + BPM, touch-friendly Signal Chain (including Split/Merge parallel routing), dynamic LLFX controls, Noise Gate, and Base Latency / DSP limit.
 - **Presets & Banks** — Search, switch, save/save-as, create, rename, color swatches, and `.llp` / `.llb` import & export.

@@ -684,6 +684,72 @@ dialog::backdrop {
   display: none;
 }
 
+/* Offline updates card & reload toast */
+.m-upd-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.m-upd-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(42, 55, 76, 0.6);
+}
+.m-upd-list > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.m-upd-list dt {
+  font-size: 13px;
+  color: var(--m-muted);
+  flex: none;
+}
+.m-upd-list dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--m-text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.m-upd-toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--m-nav-h) + env(safe-area-inset-bottom) + 10px);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--m-radius);
+  border: 1px solid var(--m-accent);
+  background: rgba(12, 18, 29, 0.98);
+  color: var(--m-text);
+  font: 600 13px/1.2 var(--control-font);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.m-upd-toast span {
+  flex: 1;
+}
+.m-upd-toast button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--m-border);
+  background: var(--m-surface);
+  color: var(--m-text);
+  font: 700 12px/1 var(--control-font);
+}
+.m-upd-toast button.go {
+  background: var(--m-accent);
+  color: #060911;
+  border-color: var(--m-accent);
+}
+
 @media (max-width: 390px) {
   #editor-view {
     padding: 0 8px 14px;

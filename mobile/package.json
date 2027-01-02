@@ -1,6 +1,6 @@
 {
   "name": "compute-mobile",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "COMPUTE Black Box Bluetooth mobile editor powered by Capacitor",
@@ -9,7 +9,8 @@
     "build": "node scripts/sync-web.mjs",
     "cap:sync": "npm run build && npx cap sync android",
     "verify": "node scripts/verify-app.mjs",
-    "test:ble": "node scripts/test-ble-bridge.mjs"
+    "test:ble": "node scripts/test-ble-bridge.mjs",
+    "test:offline": "node scripts/test-offline-updater.mjs"
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "^7.3.2",

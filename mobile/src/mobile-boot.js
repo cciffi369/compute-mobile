@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Install native Capacitor BLE before editor modules inspect navigator.bluetooth.
+// Install native Capacitor BLE and offline SW before loading the editor modules.
 import { installCapacitorBluetooth } from "./ble-bridge.bundle.js";
 import { initMobileUI } from "./mobile-ui.js";
+import { initOfflineUpdater } from "./offline-updater.js";
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./mobile-sw.js", { scope: "./" }).catch(error => {
+    console.warn("Offline service worker unavailable:", error?.message || error);
+  });
+}
 
 try {
   await installCapacitorBluetooth();
@@ -19,3 +26,5 @@ if (navigator.bluetooth?.requestDevice && transport && transport.value !== "Blue
   transport.value = "Bluetooth";
   transport.dispatchEvent(new Event("change"));
 }
+
+initOfflineUpdater();

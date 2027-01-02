@@ -72,8 +72,12 @@ def main():
                 else None,
             )
 
-            page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="networkidle")
-            page.wait_for_timeout(400)
+            page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="domcontentloaded")
+            page.wait_for_function(
+                "() => document.getElementById('transport')?.value === 'Bluetooth' && "
+                "document.getElementById('state')?.textContent === 'Waiting for Bluetooth'",
+                timeout=10000,
+            )
 
             transport = page.locator("#transport").input_value()
             assert transport == "Bluetooth", f"Expected Bluetooth default, got {transport!r}"
@@ -123,6 +127,9 @@ def main():
             page.locator('#mobile-nav [data-m-nav="advanced"]').click()
             page.wait_for_timeout(200)
             assert page.locator("#settings").is_visible(), "Advanced settings view not visible"
+            assert page.locator("#m-upd-editor").is_visible(), "Offline editor status missing"
+            assert page.locator("#m-upd-library").is_visible(), "Factory Library status missing"
+            assert page.locator("#m-upd-check").is_visible(), "Check for updates button missing"
             assert page.locator("#panel-global").is_visible(), "Global settings missing"
             assert page.locator("#system-controls").is_visible(), "Performance & Clock missing"
             check_no_overflow("advanced")
