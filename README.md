@@ -12,7 +12,7 @@ Edit tones, switch **Scenes A–D**, manage presets & banks, browse the LLFX/NAM
 
 ## Download
 
-Download the latest **`COMPUTE-Mobile-v0.2.0.apk`** from [**Releases**](https://github.com/cciffi369/compute-mobile/releases/latest).
+Download the latest **`COMPUTE-Mobile-v0.3.0.apk`** from [**Releases**](https://github.com/cciffi369/compute-mobile/releases/latest).
 
 *(Android may ask you to allow installing from unknown sources. This APK is currently signed with a standard debug keystore for direct sideloading.)*
 

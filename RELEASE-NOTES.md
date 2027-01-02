@@ -1,22 +1,20 @@
-**COMPUTE Mobile `v0.2.0`** implements the offline-first update architecture discussed with the COMPUTE creator, preloads the full Factory Library, syncs the latest upstream Sound Editor controls (`Smart Gate`, `Cabinet` dialog, `Memory` search & category filter), and adds the new custom **`COMP / UTE`** app icon.
+**COMPUTE Mobile `v0.3.0`** polishes the entire mobile UI and adds 4 practical live/practice features.
 
-### What's new in `v0.2.0`
-- **Offline-first delta updates (no APK rebuild needed):**
-  - Bundles a complete SHA-256-verified copy of the official Sound Editor and all **89 Factory Library `.llfx`** packages inside the APK so everything works offline from first launch.
-  - When online, checks `offline-index.json`, `offline-editor.json`, and `offline-library.json` on GitHub Pages and downloads **only changed files**.
-  - **Compatibility gate:** Validates downloaded editor updates against the mobile shell's required DOM IDs, exports, and optional `mobileCompat.minShell` version before committing — incompatible or failed updates keep the previous working copy automatically.
-  - **Factory Library** updates individual `.llfx` packages independently of editor updates. **Community Library** stays online on demand.
-  - New **Advanced → App & Offline Updates** card with live status, **Check for updates**, **Reload to apply**, and **Reset to bundled copy**.
-- **Custom Android app icon:** New glowing pixel `COMP / UTE` adaptive foreground, square, and round launcher icons on pure black.
-- **Synced with latest upstream Sound Editor (`24e3fd2e` / lib `63ce03be`):** Added support for the 7 new DOM elements (`cabinet-dialog`, `cabinet-title`, `gate-export`, `gate-learn`, `memory-category`, `memory-filter-empty`, `memory-search`) and updated import map.
+### UI Fixes
+- Removed the duplicate status dot in the top header.
+- Tightened the top header into a compact bar (`COMPUTE [BLE]` on left, `Connect` on right, slim status strip below).
+- Made the **Active Preset** bar full-width so preset names no longer get truncated, and moved **Undo** / **Save** into the Scene bar.
+- Fixed the empty Signal Chain card to display horizontally (`IN — Connect pedal to edit signal chain — OUT`).
+- Replaced the tiny `size=1` mobile dropdown in the **Presets** tab with a **scrollable touch-friendly Preset Cards list** (color dot, preset number, name, active highlight, live search) synced directly with `#live-presets`.
+- Unified the **Stage / Scenes** tab styling (rounded dark stomp pads, subtle active glow, removed redundant top-right `EDIT` button).
 
-### Connecting to your pedal
-- **Do NOT pair or connect in Android Bluetooth Settings!** Always connect **inside the COMPUTE Mobile app**.
-- On the pedal: hold **HOME** → **Bluetooth** → set **Bluetooth: `ON`** and **Mode: `Device`**.
-- Open the app → allow Bluetooth permission → tap **Connect** → select **`COMPUTE`** → **Confirm / Allow** on the pedal screen.
-- If previously paired in Android Settings, **Forget** it on your phone and on the pedal (`Bluetooth → Settings > → Forget pairing`), then reconnect inside the app.
+### New Features
+- **Tap Tempo** button next to Master BPM on the Tone tab (averages recent intervals, clamps 30–250 BPM, haptic tick + flash).
+- **1-Tap Auto-Reconnect** remembers your last connected Black Box pedal and skips the Android scan dialog on reconnect (with automatic fallback + dedicated **Scan** button to switch pedals).
+- **Haptic feedback & Keep Screen Awake** (`FLAG_KEEP_SCREEN_ON` in Android + Web Wake Lock in Stage Mode; subtle vibration on Scene A–D pads, Stage controls, Tap Tempo, and navigation).
+- **Collapsible Connection Help Banner** reminding users to connect **inside the app, not in Android Bluetooth Settings** (automatically hidden once connected).
 
 ### Notes
-- Signed with a standard debug keystore for direct sideloading (updates cleanly over `v0.1.0`).
-- Firmware flashing and NOR flash backups remain USB-only.
+- Signed with a standard debug keystore for direct sideloading (updates cleanly over `v0.2.0`).
+- Offline-first delta updates and all **89 preloaded Factory Library `.llfx`** packages remain enabled.
 - Licensed under **GPL-3.0-only**.

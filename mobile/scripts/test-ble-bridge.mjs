@@ -215,4 +215,52 @@ await new Promise(resolve => setTimeout(resolve, 10));
 assert.equal(disconnectEvents, 1);
 assert.equal(conn.link.lost, true);
 
-console.log("OK: ble-bridge passed full bluetooth-editor.js handshake, auth retry, MTU-23 exchange, events, and disconnect.");
+// Verify saved-pedal fast reconnect skips scan dialog, and falls back on error or forceScan.
+{
+  const mem = new Map();
+  const storage = {
+    getItem: k => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, v),
+    removeItem: k => mem.delete(k)
+  };
+  let scanCalls = 0;
+  let connectShouldFail = false;
+  const client = {
+    async initialize() {},
+    async isEnabled() { return true; },
+    async requestDevice() {
+      scanCalls += 1;
+      return { deviceId: "11:22:33:44:55:66", name: "COMPUTE-SAVED" };
+    },
+    async connect() {
+      if (connectShouldFail) throw new Error("unreachable");
+    },
+    async disconnect() {}
+  };
+  const bt = createCapacitorBluetooth(client, { storage });
+
+  // First connect scans & saves pedal.
+  const first = await bt.requestDevice({});
+  assert.equal(scanCalls, 1);
+  await first.gatt.connect();
+  assert.equal(bt.__control.getSavedPedal().deviceId, "11:22:33:44:55:66");
+
+  // Second request reuses saved pedal without calling scan dialog.
+  const second = await bt.requestDevice({});
+  assert.equal(scanCalls, 1);
+  assert.equal(second.id, "11:22:33:44:55:66");
+
+  // Failed connect on saved pedal sets one-shot fallback so next request scans.
+  connectShouldFail = true;
+  await assert.rejects(() => second.gatt.connect(), /Saved pedal unavailable/);
+  connectShouldFail = false;
+  await bt.requestDevice({});
+  assert.equal(scanCalls, 2);
+
+  // Explicit forceScan bypasses saved pedal once.
+  bt.__control.setForceScan(true);
+  await bt.requestDevice({});
+  assert.equal(scanCalls, 3);
+}
+
+console.log("OK: ble-bridge passed full bluetooth-editor.js handshake, auth retry, MTU-23 exchange, events, disconnect, and saved-pedal reconnect.");

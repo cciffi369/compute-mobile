@@ -62,17 +62,31 @@
 <body class="m-app" data-m-view="tone">
 <main class="wrap" id="editor-view">
   <header class="m-topbar">
-    <div class="m-brand">
-      <h1 class="compute-mark"><img src="./icons/compute-wordmark.svg" width="94" height="21" alt="COMPUTE"></h1>
-      <span class="m-badge">BLE</span>
+    <div class="m-topbar-row">
+      <div class="m-brand">
+        <h1 class="compute-mark"><img src="./icons/compute-wordmark.svg" width="90" height="20" alt="COMPUTE"></h1>
+        <span class="m-badge">BLE</span>
+      </div>
+      <div class="m-topbar-actions">
+        <button id="m-scan-new" class="m-scan-btn" type="button" hidden>Scan</button>
+        <button class="go m-connect-btn" id="connect" type="button" disabled>Connect</button>
+      </div>
     </div>
     <section class="device-bar m-conn-bar" aria-label="Pedal connection">
       <span class="m-dot" id="m-status-dot" aria-hidden="true"></span>
       <span class="pill m-state" id="state" role="status">Waiting for Bluetooth</span>
       <strong id="pedal-version" class="m-fw-tag"></strong>
-      <button class="go m-connect-btn" id="connect" type="button" disabled>Connect</button>
     </section>
   </header>
+
+  <details id="m-ble-tip" class="m-ble-tip">
+    <summary>Connect inside this app, not in Android Bluetooth Settings</summary>
+    <ol>
+      <li>On the pedal: hold <strong>HOME</strong> &rarr; <strong>Bluetooth</strong> &rarr; set <strong>ON</strong> and <strong>Mode: Device</strong>.</li>
+      <li>Tap <strong>Connect</strong> above, pick <strong>COMPUTE</strong>, and <strong>Allow</strong> on the pedal screen.</li>
+      <li>If previously paired in Android Settings, <strong>Forget</strong> it on both phone and pedal first.</li>
+    </ol>
+  </details>
 
   <!-- Hidden legacy tab triggers preserved for editor-page.js routing -->
   <nav class="tabs m-hidden-tabs" aria-hidden="true">
@@ -213,7 +227,7 @@
       <summary>App &amp; Offline Updates</summary>
       <div class="card m-upd-card">
         <dl class="m-upd-list">
-          <div><dt>App version</dt><dd>v0.2.0</dd></div>
+          <div><dt>App version</dt><dd>v0.3.0</dd></div>
           <div><dt>Official Editor</dt><dd id="m-upd-editor">Bundled local copy</dd></div>
           <div><dt>Factory Library</dt><dd id="m-upd-library">Preloaded offline</dd></div>
           <div><dt>Community Library</dt><dd>Online on demand</dd></div>
@@ -345,7 +359,8 @@
           </details>
         </section>
         <label><span class="visually-hidden">Search presets</span><input id="preset-search" type="search" placeholder="Search presets"></label>
-        <label><span class="visually-hidden">Presets in current bank</span><select id="live-presets" size="10"></select></label>
+        <div id="m-preset-list" class="m-preset-list" role="listbox" aria-label="Presets"></div>
+        <label class="m-sr-select"><span class="visually-hidden">Presets in current bank</span><select id="live-presets" size="10"></select></label>
 
         <details id="preset-actions" open>
           <summary>Manage presets</summary>
@@ -380,12 +395,6 @@
             </button>
             <button type="button" id="m-preset-next" class="m-icon-btn" aria-label="Next preset">›</button>
           </div>
-          <div class="m-preset-actions">
-            <button type="button" id="sound-undo" title="Undo" aria-label="Undo" aria-keyshortcuts="Control+z Meta+z" disabled>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 10l6 6M4 10h10a6 6 0 0 1 0 12h-2"/></svg>
-            </button>
-            <button id="live-save" type="button" class="go">Save</button>
-          </div>
         </div>
 
         <!-- Hero Scene Switcher Card -->
@@ -393,7 +402,13 @@
           <div class="m-scene-head">
             <span class="m-scene-title">SCENE</span>
             <label class="m-bpm-pill">BPM <input id="live-bpm" type="number" min="30" max="250" step="1"></label>
-            <button type="button" id="m-open-stage" class="m-stage-btn">Stage Mode</button>
+            <button type="button" id="m-tap-tempo" class="m-tap-btn">TAP</button>
+            <div class="m-scene-actions">
+              <button type="button" id="sound-undo" title="Undo" aria-label="Undo" aria-keyshortcuts="Control+z Meta+z" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 10l6 6M4 10h10a6 6 0 0 1 0 12h-2"/></svg>
+              </button>
+              <button id="live-save" type="button" class="go">Save</button>
+            </div>
           </div>
           <div class="row m-scenes" id="live-scenes" aria-label="Scenes"></div>
         </div>

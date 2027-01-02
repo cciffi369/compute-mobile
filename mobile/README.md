@@ -19,7 +19,7 @@ Built with **Capacitor 7**, reusing the official COMPUTE web editor protocol (`w
 
 ## Download
 
-Get the latest **`COMPUTE-Mobile-v0.2.0.apk`** from the repository's **Releases** page.
+Get the latest **`COMPUTE-Mobile-v0.3.0.apk`** from the repository's **Releases** page.
 
 *(Note: This APK is signed with a standard debug keystore so it can be sideloaded directly without requiring a private signing key. Android may prompt you to allow installing from unknown sources.)*
 

@@ -86,8 +86,12 @@ def main():
             state_text = page.locator("#state").text_content() or ""
             assert state_text == "Waiting for Bluetooth", f"Expected 'Waiting for Bluetooth', got {state_text!r}"
 
-            # Check initial Tone view & Scene A-D prompt area
+            # Check initial Tone view & UI fixes
             assert page.locator("#live-scenes").is_visible(), "Scene bar not visible in Tone view"
+            assert page.locator("#m-tap-tempo").is_visible(), "Tap Tempo button not visible"
+            assert page.locator("#m-ble-tip").is_visible(), "BLE connection tip not visible"
+            before_content = page.evaluate("getComputedStyle(document.getElementById('state'), '::before').display")
+            assert before_content == "none", f"Duplicate .pill::before dot still visible: {before_content!r}"
 
             def check_no_overflow(label):
                 sw = page.evaluate("document.documentElement.scrollWidth")
@@ -108,7 +112,7 @@ def main():
             page.locator('#mobile-nav [data-m-nav="presets"]').click()
             page.wait_for_timeout(200)
             assert page.locator(".presets").is_visible(), "Presets panel not visible"
-            assert page.locator("#live-presets").is_visible(), "#live-presets not visible"
+            assert page.locator("#m-preset-list").is_visible(), "Touch preset cards list not visible"
             check_no_overflow("presets")
 
             # Click Library tab + Memory Map sub-tab
