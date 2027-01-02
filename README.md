@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/banner.png" alt="COMPUTE Mobile Editor" width="100%">
+</p>
+
 # COMPUTE Mobile
 
 Open-source **Android APK** companion editor for the **M-VAVE Black Box** running **[COMPUTE firmware](https://github.com/alexknip-volgastimme/compute-blackbox)** (0.8.0+).
